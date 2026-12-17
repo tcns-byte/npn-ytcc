@@ -19,6 +19,7 @@ Trình duyệt ──► Cloudflare Pages (public/)  ──fetch──►  Googl
 | `public/_headers` | Header bảo mật và cache cho Cloudflare Pages |
 | `apps-script/Code.gs` | Mã backend, dán vào dự án Apps Script |
 | `apps-script/appsscript.json` | Manifest (chỉ cần khi dùng `clasp`) |
+| `tests/` | Kiểm thử backend chạy bằng Node (`npm test`) |
 
 ---
 
@@ -34,7 +35,7 @@ Trình duyệt ──► Cloudflare Pages (public/)  ──fetch──►  Googl
    - Nên **sửa lần triển khai cũ** thay vì tạo mới, để URL `/exec` giữ nguyên.
 6. Sao chép **URL ứng dụng web** (kết thúc bằng `/exec`).
 
-> Kiểm tra nhanh: mở `URL/exec?action=ping` trên trình duyệt. Nếu thấy `{"success":true,"version":"HRM_V310",...}` là backend đã sẵn sàng.
+> Kiểm tra nhanh: mở `URL/exec?action=ping` trên trình duyệt. Nếu thấy `{"success":true,"version":"HRM_V370",...}` là backend đã sẵn sàng.
 
 ## Bước 2: Đưa mã lên GitHub
 
@@ -91,3 +92,33 @@ Từ nay, mỗi lần `git push` lên nhánh `main`, Cloudflare sẽ tự độn
 
 - Web App ở chế độ "Bất kỳ ai" nên ai có URL `/exec` đều gọi được API. Mọi thao tác vẫn yêu cầu token đăng nhập, nhưng việc đăng nhập hiện **chỉ dựa trên số CCCD**. Nên bổ sung mật khẩu hoặc mã OTP qua email.
 - Không đưa ID Google Sheet hay thông tin nhạy cảm nào khác vào thư mục `public/`.
+
+---
+
+## Lịch sử phiên bản
+
+### HRM_V370: gộp V360 với bản v6 (người duyệt đơn của trưởng đơn vị)
+
+Giữ toàn bộ V360 (mật khẩu cho mọi tài khoản, Nhân sự chỉ quản đơn vị mình) và thêm tính năng của bản v6:
+
+- Sheet **UNITS** thêm cột F `nguoi_duyet_truong_cccd`, G `nguoi_duyet_truong_ten`.
+- Trưởng đơn vị tạo đơn → nếu cột F có CCCD: chờ người đó duyệt → Nhân sự xác nhận. Cột F trống: tự duyệt → Nhân sự như trước.
+- Người duyệt thấy đơn của các trưởng đơn vị đó trong "Chờ phê duyệt", nhận email, xem được phép và thống kê của họ.
+- "Kiểm tra dữ liệu" (chỉ Quản trị) báo khi người duyệt không có trong EMPLOYEES.
+- Giao diện (`public/`) giữ nguyên bản V360.
+
+**Trước khi triển khai:** mở Google Sheet đang dùng, sheet UNITS, kiểm tra hàng tiêu đề đã có cột F `nguoi_duyet_truong_cccd` và G `nguoi_duyet_truong_ten` chưa. Nếu chưa, gõ thêm hai tiêu đề này rồi điền CCCD người duyệt (ví dụ Nguyễn Đức Tuấn) cho các đơn vị cần. Hệ thống **không tự thêm cột** vào sheet đã có dữ liệu; khi cột F trống, trưởng đơn vị vẫn tự duyệt như cũ.
+
+### HRM_V360
+- Mọi tài khoản đăng nhập bằng CCCD + mật khẩu. Lần đầu mật khẩu là số CCCD và bắt buộc đổi ngay.
+- Nhân sự chỉ xem/xử lý đơn và nhân viên thuộc đơn vị mình; Quản trị xem toàn hệ thống.
+- Nhân sự đặt lại được mật khẩu nhân viên trong đơn vị mình; Quản trị đặt lại được mọi tài khoản.
+
+### HRM_V350 (v6), HRM_V340 (v5)
+- v6: người duyệt đơn của trưởng đơn vị (đã gộp vào V370 ở trên).
+- v5: vai trò chỉ ghi một nơi (EMPLOYEES `role`: employee/hr/admin; ASSIGNMENTS: đơn vị chính, kiêm nhiệm, giảng viên/nhân viên; UNITS `head_cccd`: trưởng đơn vị), bỏ bước chọn đơn vị khi đăng nhập, nút "Kiểm tra dữ liệu", nghỉ hè/ngày lễ/nghỉ bù hè, bỏ trần 18 ngày.
+- Việc còn lại từ v5 (chỉ làm sau khi đã triển khai): EMPLOYEES đổi role manager → employee và gộp dòng trùng bằng hàm `chayMigration4_GonVaiTro` (có sao lưu).
+
+## Kiểm thử
+
+Cần Node.js 18 trở lên. Chạy `npm test` (hoặc `node tests/backend.test.js` cho từng file). Kết quả V370: backend 80/80 · headapprover 26/26 · holidays 22/22 · roles 40/40 · units 25/25.

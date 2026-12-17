@@ -1,0 +1,7 @@
+{
+  "name": "hrm-nghiphep",
+  "private": true,
+  "scripts": {
+    "test": "for f in tests/*.test.js; do node \"$f\" || exit 1; done"
+  }
+}
