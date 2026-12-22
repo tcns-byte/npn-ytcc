@@ -4,5 +4,5 @@
 // (Apps Script → Triển khai → Quản lý các lần triển khai → URL kết thúc bằng /exec)
 // ============================================================
 window.HRM_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycby9gMNa0RBqJDio0jacK4YEX_qwKzgPTJ1bpudqQNCbedfOZe2vUs8iiaSyVu5fBh8NGQ/exec'
+  API_URL: 'https://script.google.com/macros/s/AKfycbxKlfLB9RpQx5sgh7NBG5IGv7QsxPJdvO3W7TqkXkZEr5byjLJKdO3HwzbDpe1g6Yy2Ww/exec'
 };
