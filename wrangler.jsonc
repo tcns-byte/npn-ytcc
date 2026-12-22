@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers: chỉ đưa thư mục public/ lên web
+  "name": "npn-ytcc",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  }
+}
